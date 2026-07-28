@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farah Sharif | 2D/3D Animator & Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14171a;
+    --panel: #1c2024;
+    --panel-2: #22272c;
+    --line: #2c3237;
+    --text: #eef1f3;
+    --text-muted: #8b939b;
+    --accent: #ff6b3d;
+    --accent-dim: #ff6b3d33;
+    --blue: #4f9cf2;
+    --green: #4ade80;
+    --radius: 10px;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  a{color:inherit; text-decoration:none;}
+  ::selection{background:var(--accent); color:#14171a;}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px;}
+
+  /* NAV */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(20,23,26,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; height:64px;}
+  .logo{font-family:var(--font-display); font-weight:700; font-size:18px; letter-spacing:0.02em;}
+  .logo span{color:var(--accent);}
+  .navlinks{display:flex; gap:28px; font-size:14px; color:var(--text-muted);}
+  .navlinks a{transition:color .2s;}
+  .navlinks a:hover{color:var(--text);}
+  .navtoggle{display:none; background:none; border:1px solid var(--line); color:var(--text); border-radius:6px; padding:6px 10px; font-size:13px;}
+
+  /* HERO */
+  .hero{
+    position:relative;
+    padding:110px 0 90px;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:42px 42px;
+    background-position:center top;
+    -webkit-mask-image:linear-gradient(to bottom, black 55%, transparent 100%);
+    mask-image:linear-gradient(to bottom, black 55%, transparent 100%);
+  }
+  .hero-inner{
+    position:relative;
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:48px;
+    align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--font-mono); font-size:12px; color:var(--accent);
+    border:1px solid var(--accent-dim); background:var(--accent-dim);
+    padding:6px 12px; border-radius:99px; margin-bottom:22px;
+  }
+  .eyebrow::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px var(--accent-dim);}
+  h1{
+    font-family:var(--font-display); font-weight:600;
+    font-size:clamp(38px, 6vw, 58px);
+    line-height:1.05; letter-spacing:-0.01em;
+    margin-bottom:18px;
+  }
+  h1 em{font-style:normal; color:var(--accent);}
+  .hero p.role{font-size:17px; color:var(--text-muted); max-width:480px; margin-bottom:30px;}
+  .hero-cta{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--font-body); font-weight:500; font-size:14px;
+    padding:12px 22px; border-radius:8px; border:1px solid transparent;
+    display:inline-flex; align-items:center; gap:8px; transition:all .2s;
+  }
+  .btn-primary{background:var(--accent); color:#1a0d06;}
+  .btn-primary:hover{background:#ff8258;}
+  .btn-ghost{border-color:var(--line); color:var(--text);}
+  .btn-ghost:hover{border-color:var(--text-muted);}
+
+  /* VIEWPORT / CUBE */
+  .viewport{
+    position:relative;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    height:320px;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .viewport::before{
+    content:'PERSPECTIVE';
+    position:absolute; top:12px; left:16px;
+    font-family:var(--font-mono); font-size:10px; letter-spacing:0.12em; color:var(--text-muted);
+  }
+  .viewport::after{
+    content:'01';
+    position:absolute; top:12px; right:16px;
+    font-family:var(--font-mono); font-size:10px; color:var(--text-muted);
+  }
+  .stage{perspective:900px;}
+  .cube{
+    width:110px; height:110px;
+    position:relative;
+    transform-style:preserve-3d;
+    animation:spin 14s linear infinite;
+  }
+  @keyframes spin{
+    from{transform:rotateX(-20deg) rotateY(0deg);}
+    to{transform:rotateX(-20deg) rotateY(360deg);}
+  }
+  .face{
+    position:absolute; width:110px; height:110px;
+    border:1px solid var(--accent);
+    background:linear-gradient(135deg, rgba(255,107,61,0.08), rgba(255,107,61,0));
+  }
+  .face:nth-child(1){transform:translateZ(55px);}
+  .face:nth-child(2){transform:rotateY(180deg) translateZ(55px);}
+  .face:nth-child(3){transform:rotateY(90deg) translateZ(55px);}
+  .face:nth-child(4){transform:rotateY(-90deg) translateZ(55px);}
+  .face:nth-child(5){transform:rotateX(90deg) translateZ(55px);}
+  .face:nth-child(6){transform:rotateX(-90deg) translateZ(55px);}
+
+  /* TIMELINE SCRUBBER STRIP */
+  .scrubber{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    background:var(--panel);
+  }
+  .scrubber .wrap{
+    display:flex; align-items:center; gap:16px; padding:14px 24px;
+    font-family:var(--font-mono); font-size:12px; color:var(--text-muted);
+    overflow-x:auto;
+  }
+  .scrubber .track{
+    flex:1; height:4px; background:var(--line); border-radius:2px; position:relative; min-width:160px;
+  }
+  .scrubber .track .fill{position:absolute; left:0; top:0; height:100%; width:38%; background:var(--accent); border-radius:2px;}
+  .scrubber .track .playhead{position:absolute; left:38%; top:-4px; width:2px; height:12px; background:var(--accent);}
+  .scrubber .tick{white-space:nowrap;}
+
+  /* SECTIONS */
+  section{padding:88px 0;}
+  .section-head{margin-bottom:44px;}
+  .kicker{font-family:var(--font-mono); font-size:12px; color:var(--accent); letter-spacing:0.1em; margin-bottom:10px;}
+  h2{font-family:var(--font-display); font-weight:600; font-size:clamp(26px, 3.6vw, 34px);}
+
+  /* ABOUT */
+  .about-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:56px;}
+  .about-grid p{color:var(--text-muted); font-size:16px; margin-bottom:16px; max-width:52ch;}
+  .info-card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:22px;}
+  .info-row{display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line); font-size:14px;}
+  .info-row:last-child{border-bottom:none;}
+  .info-row .k{color:var(--text-muted);}
+  .info-row .v{font-family:var(--font-mono); text-align:right;}
+
+  /* SKILLS - software panels */
+  .panels{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:26px; position:relative;
+  }
+  .panel-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;}
+  .panel-title{font-family:var(--font-display); font-weight:600; font-size:18px;}
+  .panel-tag{font-family:var(--font-mono); font-size:11px; color:var(--accent); border:1px solid var(--accent-dim); background:var(--accent-dim); padding:3px 9px; border-radius:99px;}
+  .tool-row{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px;}
+  .tool-chip{font-family:var(--font-mono); font-size:12px; background:var(--panel-2); border:1px solid var(--line); padding:6px 11px; border-radius:6px; color:var(--text);}
+  .feature-list{list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:10px 16px;}
+  .feature-list li{font-size:13.5px; color:var(--text-muted); display:flex; gap:8px; align-items:flex-start;}
+  .feature-list li::before{content:''; width:5px; height:5px; margin-top:7px; flex:none; border-radius:50%; background:var(--blue);}
+  .panel:nth-child(2) .feature-list li::before{background:var(--green);}
+
+  /* PROJECTS */
+  .projects{display:grid; grid-template-columns:repeat(3, 1fr); gap:22px;}
+  .project-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:24px; display:flex; flex-direction:column; gap:14px;
+    transition:border-color .2s, transform .2s;
+  }
+  .project-card:hover{border-color:var(--accent-dim); transform:translateY(-3px);}
+  .project-icon{
+    width:42px; height:42px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    background:var(--panel-2); border:1px solid var(--line); color:var(--accent); font-family:var(--font-mono); font-size:15px;
+  }
+  .project-card h3{font-family:var(--font-display); font-weight:600; font-size:17px;}
+  .project-card p{font-size:13.5px; color:var(--text-muted); flex:1;}
+  .project-meta{display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:11px; color:var(--text-muted); border-top:1px solid var(--line); padding-top:12px;}
+  .project-meta .num{color:var(--accent);}
+
+  /* CERT / HOBBIES */
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  .list-card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:26px;}
+  .list-card h3{font-family:var(--font-display); font-size:17px; font-weight:600; margin-bottom:16px;}
+  .cert-item{display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); font-size:14px;}
+  .cert-item:last-child{border-bottom:none;}
+  .cert-item .place{color:var(--text-muted); font-family:var(--font-mono); font-size:12px;}
+  .list-card .hobby-text{color:var(--text-muted); font-size:14.5px;}
+
+  /* CONTACT */
+  .contact-box{
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--line); border-radius:16px; padding:52px 40px; text-align:center;
+  }
+  .contact-box h2{margin-bottom:12px;}
+  .contact-box p{color:var(--text-muted); margin-bottom:28px;}
+  .contact-links{display:flex; justify-content:center; gap:16px; flex-wrap:wrap;}
+
+  footer{border-top:1px solid var(--line); padding:28px 0; text-align:center; font-size:13px; color:var(--text-muted); font-family:var(--font-mono);}
+
+  @media (max-width: 860px){
+    .navlinks{position:fixed; top:64px; left:0; right:0; background:var(--bg); border-bottom:1px solid var(--line); flex-direction:column; padding:18px 24px; display:none; gap:16px;}
+    .navlinks.open{display:flex;}
+    .navtoggle{display:block;}
+    .hero-inner{grid-template-columns:1fr;}
+    .about-grid{grid-template-columns:1fr;}
+    .panels{grid-template-columns:1fr;}
+    .projects{grid-template-columns:1fr;}
+    .two-col{grid-template-columns:1fr;}
+    .feature-list{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .cube{animation:none; transform:rotateX(-20deg) rotateY(-28deg);}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">Farah<span>.</span>Sharif</div>
+    <div class="navlinks" id="navlinks">
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#certification">Certification</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <button class="navtoggle" id="navtoggle" aria-label="Toggle navigation" aria-expanded="false">Menu</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <div class="eyebrow">Lahore, Pakistan</div>
+      <h1>2D/3D animator &amp;<br><em>video editor</em></h1>
+      <p class="role">I design objects, animate scenes, and edit video using industry-standard software — 3ds Max, Maya, Premiere Pro, and After Effects.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#projects">View projects</a>
+        <a class="btn btn-ghost" href="#contact">Get in touch</a>
+      </div>
+    </div>
+    <div class="viewport">
+      <div class="stage">
+        <div class="cube">
+          <div class="face"></div>
+          <div class="face"></div>
+          <div class="face"></div>
+          <div class="face"></div>
+          <div class="face"></div>
+          <div class="face"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="scrubber">
+  <div class="wrap">
+    <span class="tick">00:00</span>
+    <div class="track"><div class="fill"></div><div class="playhead"></div></div>
+    <span class="tick">03:42</span>
+  </div>
+</div>
+
+<section id="about">
+  <div class="wrap about-grid">
+    <div>
+      <div class="section-head">
+        <div class="kicker">About</div>
+        <h2>Combining technical precision with creative direction</h2>
+      </div>
+      <p>I am a 2D and 3D animator specializing in animation and video editing. My work includes detailed object design using industry-standard software like 3ds Max and Maya.</p>
+      <p>With a background in computer science, I bring a structured, problem-solving approach to every model, render, and edit — balancing technical accuracy with visual storytelling.</p>
+    </div>
+    <div class="info-card">
+      <div class="info-row"><span class="k">Based in</span><span class="v">Lahore, Pakistan</span></div>
+      <div class="info-row"><span class="k">Background</span><span class="v">BSc Computer Science</span></div>
+      <div class="info-row"><span class="k">Phone</span><span class="v">0303 5414914</span></div>
+      <div class="info-row"><span class="k">Email</span><span class="v">Farahsharif342@gmail.com</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Skills</div>
+      <h2>Software &amp; techniques</h2>
+    </div>
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">3D Modeling &amp; Animation</span>
+          <span class="panel-tag">3D</span>
+        </div>
+        <div class="tool-row">
+          <span class="tool-chip">3ds Max</span>
+          <span class="tool-chip">Maya</span>
+        </div>
+        <ul class="feature-list">
+          <li>Boolean operations</li>
+          <li>Offset edge</li>
+          <li>Bend modifier</li>
+          <li>Extrude &amp; hard-surface detailing</li>
+          <li>Lighting &amp; rendering</li>
+          <li>Object &amp; scene design</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Video Editing &amp; Motion Graphics</span>
+          <span class="panel-tag">VFX</span>
+        </div>
+        <div class="tool-row">
+          <span class="tool-chip">Premiere Pro</span>
+          <span class="tool-chip">After Effects</span>
+          <span class="tool-chip">Illustrator</span>
+        </div>
+        <ul class="feature-list">
+          <li>Transitions &amp; cuts</li>
+          <li>Text animation</li>
+          <li>Sound effects</li>
+          <li>Colour correction</li>
+          <li>Motion graphics</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Projects</div>
+      <h2>Selected work</h2>
+    </div>
+    <div class="projects">
+      <div class="project-card">
+        <div class="project-icon">M</div>
+        <h3>House building modeler</h3>
+        <p>A full house layout built in 3ds Max, focused on architectural modeling and clean object structure.</p>
+        <div class="project-meta"><span>3ds Max</span><span class="num">01</span></div>
+      </div>
+      <div class="project-card">
+        <div class="project-icon">L</div>
+        <h3>Material, rendering &amp; lighting</h3>
+        <p>Realistic materials and lighting designed in 3ds Max, delivering strong render quality and visual atmosphere.</p>
+        <div class="project-meta"><span>3ds Max</span><span class="num">02</span></div>
+      </div>
+      <div class="project-card">
+        <div class="project-icon">P</div>
+        <h3>Hard-surface object design</h3>
+        <p>A stylized hard-surface prop built using move, extrude, and edge tools to shape detailed geometry.</p>
+        <div class="project-meta"><span>Maya</span><span class="num">03</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="certification">
+  <div class="wrap two-col">
+    <div class="list-card">
+      <h3>Certification</h3>
+      <div class="cert-item"><span>2D and 3D Animation</span><span class="place">Arfa Karim Tower, Lahore</span></div>
+      <div class="cert-item"><span>Video Editing</span><span class="place">Arfa Karim Tower, Lahore</span></div>
+    </div>
+    <div class="list-card">
+      <h3>Hobbies</h3>
+      <p class="hobby-text">Reading and studying new animation and design techniques to refine my creative work.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-box">
+      <h2>Let's work together</h2>
+      <p>Open to freelance and full-time opportunities in animation and video editing.</p>
+      <div class="contact-links">
+        <a class="btn btn-primary" href="mailto:Farahsharif342@gmail.com">Farahsharif342@gmail.com</a>
+        <a class="btn btn-ghost" href="tel:03035414914">0303 5414914</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>Farah Sharif — BSc Computer Science — 2D/3D Animator</footer>
+
+<script>
+  const toggle = document.getElementById('navtoggle');
+  const links = document.getElementById('navlinks');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+  });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    links.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }));
+</script>
+
+</body>
+</html>
